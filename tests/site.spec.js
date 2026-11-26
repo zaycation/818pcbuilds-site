@@ -2,7 +2,7 @@
 const { test, expect } = require('@playwright/test');
 const path = require('path');
 
-const PAGE = 'file://' + path.resolve(__dirname, '..', 'index.html');
+const PAGE = 'file://' + path.resolve(__dirname, '..', 'public', 'index.html');
 
 test.describe('818 PC Builds site', () => {
   test.beforeEach(async ({ page }) => {
