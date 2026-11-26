@@ -34,7 +34,7 @@ npx playwright test
 
 ## Before going live
 
-- [ ] Replace `[your number]` and `[your email]` in `public/index.html`
+- [x] Phone and email added
 - [ ] Add build photos to `public/images/` and swap the photo placeholders
 - [ ] Set `FORM_ENDPOINT` in `public/index.html` to the Formspree form URL
 - [ ] Branch protection on `main`: require the "Site checks" workflow to pass
