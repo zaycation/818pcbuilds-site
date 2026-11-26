@@ -1,0 +1,11 @@
+{
+  "name": "818pcbuilds-site",
+  "private": true,
+  "description": "Website for 818 PC Builds (Woodland Hills, CA)",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}
