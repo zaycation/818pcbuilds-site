@@ -177,6 +177,7 @@ input[type=text],select,textarea{font:inherit;font-size:1rem;color:var(--ink);ba
 textarea{min-height:100px;resize:vertical}
 input:focus,select:focus,textarea:focus{border-color:var(--accent-text);outline:none;box-shadow:0 0 0 3px rgba(242,107,29,.25)}
 .opt{font-weight:500;color:var(--muted)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .err{color:#B42318;font-size:.92rem;font-weight:600;min-height:1.2em}
 form .btn{width:100%}
 .reassure{text-align:center;color:var(--muted);font-size:.9rem;margin-top:-10px}
@@ -412,6 +413,7 @@ footer .brand svg{width:30px;height:30px}
           <textarea id="notes" name="notes" placeholder="What you play or use it for, or what's going wrong"></textarea>
         </div>
 
+        <div class="hp" aria-hidden="true"><label for="website-url">Leave this empty</label><input type="text" id="website-url" name="_gotcha" tabindex="-1" autocomplete="off"></div>
         <p class="err" id="err" role="alert"></p>
         <button class="btn btn-primary" type="submit">Get my free quote</button>
         <p class="reassure">No spam. I only use this to reply to you.</p>
@@ -432,6 +434,7 @@ footer .brand svg{width:30px;height:30px}
 const FORM_ENDPOINT = "https://formspree.io/f/mwlogbrq";
 
 const form = document.getElementById('quote-form');
+const loadedAt = Date.now();
 const budgetWrap = document.getElementById('budget-wrap');
 const err = document.getElementById('err');
 const done = document.getElementById('done');
@@ -457,8 +460,10 @@ form.addEventListener('submit', async (e) => {
   if (!name) { err.textContent = 'Add your name.'; form.elements.name.focus(); return; }
   if (!contact) { err.textContent = 'Add a phone number or email so I can reach you.'; form.elements.contact.focus(); return; }
 
-  const data = { _subject: 'New quote request: ' + services.join(', '), services: services.join(', '), budget: budgetWrap.hidden ? '' : form.elements.budget.value, name, contact, notes: form.elements.notes.value.trim() };
+  const gotcha = form.elements._gotcha.value;
+  const data = { _gotcha: gotcha, _subject: 'New quote request: ' + services.join(', '), services: services.join(', '), budget: budgetWrap.hidden ? '' : form.elements.budget.value, name, contact, notes: form.elements.notes.value.trim() };
   const show = (t, b) => { document.getElementById('done-title').textContent = t; document.getElementById('done-body').textContent = b; done.hidden = false; };
+  if (gotcha || Date.now() - loadedAt < 3000) { show('Request sent', "Thanks! I'll follow up with your price."); return; }
 
   if (!FORM_ENDPOINT) { show('Preview only', 'This form is not connected yet, so nothing was sent.'); return; }
   try {

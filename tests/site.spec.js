@@ -6,7 +6,9 @@ const PAGE = 'file://' + path.resolve(__dirname, '..', 'public', 'index.html');
 
 test.describe('818 PC Builds site', () => {
   test.beforeEach(async ({ page }) => {
+    await page.clock.install();
     await page.goto(PAGE);
+    await page.clock.fastForward(5000);
   });
 
   test('loads with the right title and headline', async ({ page }) => {
@@ -67,6 +69,18 @@ test.describe('818 PC Builds site', () => {
     await page.fill('#contact', 'test@example.com');
     await page.locator('#quote-form button[type=submit]').click();
     await expect(page.locator('#err')).toContainText("didn't go through");
+  });
+
+  test('bots that fill the hidden field are dropped without sending', async ({ page }) => {
+    let calls = 0;
+    await page.route('https://formspree.io/**', (route) => { calls++; route.fulfill({ status: 200, body: '{}' }); });
+    await page.locator('label.chip', { hasText: 'Cleaning' }).click();
+    await page.fill('#name', 'Bot');
+    await page.fill('#contact', 'bot@example.com');
+    await page.evaluate(() => { document.getElementById('website-url').value = 'http://spam.example'; });
+    await page.locator('#quote-form button[type=submit]').click();
+    await expect(page.locator('#done-title')).toHaveText('Request sent');
+    expect(calls).toBe(0);
   });
 
   test('service card buttons pre-select the service', async ({ page }) => {
