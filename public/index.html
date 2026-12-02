@@ -429,7 +429,7 @@ footer .brand svg{width:30px;height:30px}
 
 <script>
 // Set this to your form service endpoint (e.g. Formspree) when the site goes live.
-const FORM_ENDPOINT = "";
+const FORM_ENDPOINT = "https://formspree.io/f/mwlogbrq";
 
 const form = document.getElementById('quote-form');
 const budgetWrap = document.getElementById('budget-wrap');
@@ -457,7 +457,7 @@ form.addEventListener('submit', async (e) => {
   if (!name) { err.textContent = 'Add your name.'; form.elements.name.focus(); return; }
   if (!contact) { err.textContent = 'Add a phone number or email so I can reach you.'; form.elements.contact.focus(); return; }
 
-  const data = { services: services.join(', '), budget: budgetWrap.hidden ? '' : form.elements.budget.value, name, contact, notes: form.elements.notes.value.trim() };
+  const data = { _subject: 'New quote request: ' + services.join(', '), services: services.join(', '), budget: budgetWrap.hidden ? '' : form.elements.budget.value, name, contact, notes: form.elements.notes.value.trim() };
   const show = (t, b) => { document.getElementById('done-title').textContent = t; document.getElementById('done-body').textContent = b; done.hidden = false; };
 
   if (!FORM_ENDPOINT) { show('Preview only', 'This form is not connected yet, so nothing was sent.'); return; }

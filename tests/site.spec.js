@@ -43,6 +43,32 @@ test.describe('818 PC Builds site', () => {
     await expect(page.locator('#budget-wrap')).toBeVisible();
   });
 
+  test('a valid request is sent to Formspree and confirmed', async ({ page }) => {
+    let sent = null;
+    await page.route('https://formspree.io/**', async (route) => {
+      sent = route.request().postDataJSON();
+      await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
+    });
+    await page.locator('label.chip', { hasText: 'Build + parts for me' }).click();
+    await page.selectOption('#budget', '$1,200–$1,800');
+    await page.fill('#name', 'Test Customer');
+    await page.fill('#contact', '(818) 555-0100');
+    await page.locator('#quote-form button[type=submit]').click();
+    await expect(page.locator('#done-title')).toHaveText('Request sent');
+    expect(sent.services).toBe('Build + parts sourcing');
+    expect(sent.budget).toBe('$1,200–$1,800');
+    expect(sent.name).toBe('Test Customer');
+  });
+
+  test('a failed send shows a retry message', async ({ page }) => {
+    await page.route('https://formspree.io/**', (route) => route.fulfill({ status: 500, body: '' }));
+    await page.locator('label.chip', { hasText: 'Cleaning' }).click();
+    await page.fill('#name', 'Test Customer');
+    await page.fill('#contact', 'test@example.com');
+    await page.locator('#quote-form button[type=submit]').click();
+    await expect(page.locator('#err')).toContainText("didn't go through");
+  });
+
   test('service card buttons pre-select the service', async ({ page }) => {
     await page.locator('a[data-pick="s-upgrade"]').click();
     await expect(page.locator('#s-upgrade')).toBeChecked();

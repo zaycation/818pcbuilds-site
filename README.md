@@ -36,5 +36,5 @@ npx playwright test
 
 - [x] Phone and email added
 - [ ] Add build photos to `public/images/` and swap the photo placeholders
-- [ ] Set `FORM_ENDPOINT` in `public/index.html` to the Formspree form URL
+- [x] Quote form connected to Formspree
 - [ ] Branch protection on `main`: require the "Site checks" workflow to pass
